@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>今日の何気ない発見</title>
+<style>
+* { box-sizing: border-box; }
+body { margin:0; min-height:100vh; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color:#283343; background:linear-gradient(135deg,#e8f2f5,#f8eee6); display:flex; align-items:center; justify-content:center; padding:24px; }
+main { width:min(720px,100%); background:rgba(255,255,255,.82); border:1px solid rgba(255,255,255,.9); border-radius:28px; padding:clamp(24px,5vw,48px); box-shadow:0 18px 50px rgba(51,72,95,.12); }
+.tag { color:#69818e; letter-spacing:.16em; text-transform:uppercase; font-size:.78rem; }
+h1 { font-size:clamp(2rem,6vw,3.3rem); margin:.5rem 0; letter-spacing:.04em; }
+.subtitle { color:#647181; line-height:1.8; margin-bottom:28px; }
+label { display:block; font-weight:700; margin:20px 0 10px; }
+.moods { display:flex; flex-wrap:wrap; gap:10px; }
+.mood { border:1px solid #d5e0e5; background:#f7fafb; border-radius:999px; padding:10px 15px; cursor:pointer; color:#465968; transition:.2s; }
+.mood:hover,.mood.selected { background:#dcebf0; border-color:#9bb9c7; transform:translateY(-1px); }
+textarea { width:100%; min-height:120px; resize:vertical; border:1px solid #d7e0e5; border-radius:16px; padding:14px; font:inherit; outline:none; background:#fbfdfe; }
+textarea:focus { border-color:#8eafbd; box-shadow:0 0 0 3px #dcebf0; }
+button.submit { margin-top:18px; width:100%; border:0; border-radius:14px; padding:14px; font:inherit; font-weight:700; color:white; background:#526f80; cursor:pointer; }
+button.submit:hover { background:#405e70; }
+#result { display:none; margin-top:22px; border-radius:18px; padding:20px; background:#edf4f5; line-height:1.8; }
+#result h2 { font-size:1.1rem; margin:0 0 8px; }
+footer { margin-top:26px; text-align:center; color:#8795a0; font-size:.82rem; }
+</style>
+</head>
+<body>
+<main>
+  <div class="tag">A little moment of today</div>
+  <h1>今日の何気ない発見</h1>
+  <p class="subtitle">特別なことじゃなくてもいい。<br>今日見つけた小さなことを、少しだけ残してみよう。</p>
+  <label>今日の気分は？</label>
+  <div class="moods" id="moods">
+    <button class="mood" type="button">☀️ いい感じ</button>
+    <button class="mood" type="button">☁️ ふつう</button>
+    <button class="mood" type="button">🌧️ ちょっと疲れた</button>
+    <button class="mood" type="button">🌙 静かに過ごしたい</button>
+  </div>
+  <label for="note">今日の小さな発見・ひとこと</label>
+  <textarea id="note" placeholder="例：帰り道の空がいつもよりきれいだった。"></textarea>
+  <button class="submit" id="save" type="button">今日の記録を残す</button>
+  <section id="result" aria-live="polite"></section>
+  <footer>何気ない一日にも、何かがある。</footer>
+</main>
+<script>
+let selectedMood = "";
+const moodButtons = document.querySelectorAll(".mood");
+moodButtons.forEach(button => {
+  button.addEventListener("click", () => {
+    moodButtons.forEach(item => item.classList.remove("selected"));
+    button.classList.add("selected");
+    selectedMood = button.textContent;
+  });
+});
+document.getElementById("save").addEventListener("click", () => {
+  const note = document.getElementById("note").value.trim();
+  const result = document.getElementById("result");
+  if (!selectedMood && !note) {
+    result.style.display = "block";
+    result.innerHTML = "<h2>小さな記録を待っています ☕</h2><p>気分を選ぶか、今日の発見を一言書いてみてね。</p>";
+    return;
+  }
+  result.style.display = "block";
+  result.innerHTML = `<h2>今日の記録 ☕</h2><p><strong>気分：</strong>${selectedMood || "未選択"}</p><p><strong>発見：</strong>${escapeHTML(note || "今日は気分だけ記録しました。")}</p><p>記録できたね。何気ない一日も、こうして残すと少し特別。</p>`;
+});
+function escapeHTML(text) {
+  return text.replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[char]));
+}
+</script>
+</body>
+</html>
